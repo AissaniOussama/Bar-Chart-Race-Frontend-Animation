@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Total Movements</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            padding: 40px 40px 40px 120px;
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 40px;
+            letter-spacing: -0.5px;
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 420px;
+            position: relative;
+            padding-top: 0;
+            padding-left: 100px;
+        }
+        
+        .chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 400px;
+            gap: 3px;
+            padding: 0;
+            position: relative;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .grid-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 400px;
+            pointer-events: none;
+        }
+        
+        .grid-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(0, 0, 0, 0.06);
+            display: flex;
+            align-items: center;
+        }
+        
+        .grid-label {
+            position: absolute;
+            left: -95px;
+            font-size: 13px;
+            color: #7f8c8d;
+            background: white;
+            padding: 2px 8px;
+            transform: translateY(-50%);
+            font-weight: 500;
+        }
+        
+        .bar {
+            flex: 1;
+            background: #4361EE;
+            border-radius: 6px 6px 0 0;
+            box-shadow: 0 -2px 10px rgba(67, 97, 238, 0.3);
+            transform-origin: bottom;
+            transform: scaleY(0);
+        }
+        
+        .bar.animate {
+	            animation: growUp 1.9s ease-out forwards;
+        }
+        
+        @keyframes growUp {
+            from {
+                transform: scaleY(0);
+            }
+            to {
+                transform: scaleY(1);
+            }
+        }
+        
+        .bar:hover {
+            background: #5A7AFF;
+            box-shadow: 0 -4px 15px rgba(67, 97, 238, 0.5);
+        }
+        
+        .x-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding: 0;
+            position: relative;
+        }
+        
+        .year-label {
+            position: absolute;
+            bottom: -30px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Total movements</h1>
+        <div class="chart-container">
+            <div class="grid-lines" id="gridLines"></div>
+            <div class="chart" id="chart"></div>
+            <div class="x-labels" id="xLabels"></div>
+        </div>
+    </div>
+
+    <script>
+        const data = [
+           
+          
+            { date: '08/25', value: 34431606 },
+            { date: '09/25', value: 50242985 },
+            { date: '10/25', value: 51249919 },
+            { date: '11/25', value: 91566206 }
+        ];
+
+        const chart = document.getElementById('chart');
+        const xLabels = document.getElementById('xLabels');
+        const gridLines = document.getElementById('gridLines');
+        const maxValue = Math.max(...data.map(d => d.value));
+
+        // Gitternetzlinien erstellen (0 bis 100.000.000 in 20.000.000 Schritten)
+        const gridValues = [0, 20000000, 40000000, 60000000, 80000000, 100000000];
+        gridValues.forEach(value => {
+            const line = document.createElement('div');
+            line.className = 'grid-line';
+            const positionPercent = 100 - (value / 100000000) * 100;
+            line.style.top = positionPercent + '%';
+            
+            const label = document.createElement('span');
+            label.className = 'grid-label';
+            label.textContent = value.toLocaleString('de-DE');
+            line.appendChild(label);
+            
+            gridLines.appendChild(line);
+        });
+
+        // Erst die Balken erstellen (ohne Animation)
+        data.forEach((item, index) => {
+            // Bar erstellen
+            const bar = document.createElement('div');
+            bar.className = 'bar';
+            const heightPercent = (item.value / 100000000) * 100;
+            bar.style.height = heightPercent + '%';
+            chart.appendChild(bar);
+        });
+
+        // Jahreszahlen hinzufügen
+        const year2024Label = document.createElement('div');
+        year2024Label.className = 'year-label';
+        year2024Label.textContent = '2024';
+        year2024Label.style.left = '20%';
+        xLabels.appendChild(year2024Label);
+
+        const year2025Label = document.createElement('div');
+        year2025Label.className = 'year-label';
+        year2025Label.textContent = '2025';
+        year2025Label.style.left = '60%';
+        xLabels.appendChild(year2025Label);
+
+        // Wellenartige Animation - langsamer, nur 2-3 gleichzeitig
+        setTimeout(() => {
+            const bars = document.querySelectorAll('.bar');
+            bars.forEach((bar, index) => {
+                setTimeout(() => {
+                    bar.classList.add('animate');
+		            }, index * 500); // 200ms Verzögerung für 2-3 gleichzeitig animierte Balken (Animation 0.8s)
+            });
+        }, 100);
+    </script>
+</body>
+</html>
